@@ -102,11 +102,16 @@ class SiameseNFL_v2(nn.Module):
 # FEATURE ENGINEERING (shared with pipeline.py via import)
 # ---------------------------------------------------------------------------
 
+# nfl_data_py's import_schedules points at a dead URL (habitatring.com), so read nflverse's file directly.
+SCHEDULE_URL = "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv"
+
+
 def fetch_data(years):
     print("Fetching play-by-play data...")
     pbp = nfl.import_pbp_data(years)
     print("Fetching schedule data...")
-    sched = nfl.import_schedules(years)
+    sched = pd.read_csv(SCHEDULE_URL)
+    sched = sched[sched["season"].isin(years)].copy()
     sched["gameday"] = pd.to_datetime(sched["gameday"])
     return pbp, sched
 
